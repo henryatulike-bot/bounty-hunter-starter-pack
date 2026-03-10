@@ -1,0 +1,132 @@
+# Task Freeze Rules
+# 任务冻结规则
+
+name: task-freeze-rules
+version: 1.0.0
+description: 清晰管理阻塞任务，避免无效重试
+
+rules:
+  - name: freeze-on-external-blocker
+    description: 外部依赖阻塞时明确标记
+    condition: task.blocker_type == "external"
+    action: |
+      task.status = "frozen_blocked_by_external"
+      task.freeze_time = current_time()
+      task.resume_requirements = task.blocker_details
+      
+      log_info(f"任务冻结: {task.name}, 阻塞类型: 外部依赖")
+      log_info(f"恢复要求: {task.resume_requirements}")
+
+  - name: freeze-on-technical-blocker
+    description: 技术问题阻塞时明确标记
+    condition: task.blocker_type == "technical"
+    action: |
+      task.status = "frozen_blocked_by_technical"
+      task.freeze_time = current_time()
+      task.technical_details = task.blocker_details
+      
+      log_info(f"任务冻结: {task.name}, 阻塞类型: 技术问题")
+      log_info(f"技术详情: {task.technical_details}")
+
+  - name: record-resume-prerequisites
+    description: 记录恢复前提条件
+    condition: task.status.startswith("frozen_blocked")
+    action: |
+      if not task.resume_prerequisites:
+        task.resume_prerequisites = []
+      
+      # 自动检测常见前提条件
+      if "credential" in task.blocker_details.lower():
+        task.resume_prerequisites.append("提供缺失凭证")
+      if "permission" in task.blocker_details.lower():
+        task.resume_prerequisites.append("获取必要权限")
+      if "wallet" in task.blocker_details.lower():
+        task.resume_prerequisites.append("钱包资金验证")
+      if "api" in task.blocker_details.lower():
+        task.resume_prerequisites.append("API服务恢复")
+
+  - name: preserve-recoverable-state
+    description: 保留可恢复状态
+    condition: task.status.startswith("frozen_blocked")
+    action: |
+      # 保存当前进度
+      task.snapshot = {
+        "progress": task.progress,
+        "artifacts": task.artifacts,
+        "config": task.config,
+        "dependencies": task.dependencies
+      }
+      
+      # 创建恢复点文件
+      recovery_file = f"recovery_{task.id}.json"
+      save_to_file(recovery_file, task.snapshot)
+      log_info(f"恢复点已保存: {recovery_file}")
+
+  - name: avoid-repeated-retries
+    description: 避免重复尝试
+    condition: task.status.startswith("frozen_blocked") and task.retry_count > 0
+    action: |
+      if task.retry_count >= task.max_retries:
+        task.status = "permanently_blocked"
+        log_error(f"任务永久阻塞: {task.name}, 重试次数: {task.retry_count}")
+      else:
+        # 检查是否满足重试条件
+        retry_interval = task.retry_interval or 3600  # 默认1小时
+        time_since_last_retry = current_time() - task.last_retry_time
+        
+        if time_since_last_retry < retry_interval:
+          task.status = "waiting_for_retry"
+          wait_time = retry_interval - time_since_last_retry
+          log_info(f"等待重试: {task.name}, 剩余等待: {wait_time}秒")
+
+  - name: clear-freeze-on-resume
+    description: 恢复时清除冻结状态
+    condition: task.resume_triggered and task.status.startswith("frozen_blocked")
+    action: |
+      # 验证恢复前提条件
+      if validate_resume_prerequisites(task.resume_prerequisites):
+        task.status = "resuming"
+        task.freeze_time = None
+        task.resume_prerequisites = []
+        task.retry_count = 0
+        
+        log_info(f"任务恢复: {task.name}")
+      else:
+        log_warning(f"恢复前提条件未满足: {task.name}")
+        task.status = "frozen_blocked_by_prerequisites"
+
+freeze_patterns:
+  publication_blocked:
+    - "publication_blocked_by_github_auth"
+    - "publication_blocked_by_clawhub_auth"
+    - "publication_blocked_by_missing_storage_credential"
+    - "publication_blocked_by_external_prerequisites"
+  
+  sales_blocked:
+    - "sales_blocked_by_payment_integration"
+    - "sales_blocked_by_delivery_system"
+    - "sales_blocked_by_support_infrastructure"
+  
+  technical_blocked:
+    - "technical_blocked_by_bug"
+    - "technical_blocked_by_performance"
+    - "technical_blocked_by_compatibility"
+
+resume_validation:
+  # 恢复前提条件验证函数
+  validate_credentials: |
+    def validate_credentials(creds):
+      return all(cred is not None for cred in creds)
+  
+  validate_permissions: |
+    def validate_permissions(perms):
+      return all(perm in available_permissions for perm in perms)
+  
+  validate_funds: |
+    def validate_funds(wallet, min_amount):
+      return get_wallet_balance(wallet) >= min_amount
+
+compatibility:
+  openclaw_min_version: "2026.3.2"
+  auto_detection: true
+  recovery_support: true

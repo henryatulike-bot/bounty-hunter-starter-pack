@@ -1,0 +1,65 @@
+# Evidence-First Execution Rules
+# 证据优先执行规则
+
+name: evidence-first-rules
+version: 1.0.0
+description: 确保所有重要任务都以外部证据为完成标准
+
+rules:
+  - name: public-proof-required
+    description: 公开任务必须提供公开证据链接
+    condition: task.category == "public" or task.category == "bounty"
+    action: |
+      if not task.proof_url:
+        raise ValidationError("公开任务必须提供公开证据链接")
+      if not task.proof_url.startswith(("http://", "https://")):
+        raise ValidationError("证据链接必须是有效的HTTP/HTTPS URL")
+
+  - name: no-placeholder-proof
+    description: 禁止使用占位符证据
+    condition: true
+    action: |
+      forbidden_placeholders = ["TODO", "FIXME", "待补充", "placeholder", "example.com"]
+      if any(ph in str(task.proof_url) for ph in forbidden_placeholders):
+        raise ValidationError("禁止使用占位符证据")
+
+  - name: implemented-vs-verified
+    description: 区分实现完成与验证完成
+    condition: task.status == "implemented"
+    action: |
+      if not task.verification_method:
+        task.status = "implemented_not_verified"
+        log_warning("任务已实现但未验证，状态更新为: implemented_not_verified")
+
+  - name: local-vs-live-ready
+    description: 区分本地就绪与上线就绪
+    condition: task.status == "local_ready"
+    action: |
+      required_for_live = ["external_dependencies", "production_config", "monitoring"]
+      missing = [req for req in required_for_live if not getattr(task, req, None)]
+      if missing:
+        task.status = "local_ready_not_live"
+        log_warning(f"任务本地就绪但缺少上线条件: {missing}")
+
+  - name: external-vs-technical-blocker
+    description: 区分外部依赖与技术阻塞
+    condition: task.blocked
+    action: |
+      if task.blocker_type == "external":
+        task.status = "blocked_by_external_prerequisites"
+      elif task.blocker_type == "technical":
+        task.status = "blocked_by_technical_issue"
+      else:
+        task.blocker_type = "unknown"
+        log_warning("阻塞类型未知，请明确指定 external 或 technical")
+
+enforcement:
+  strict: true
+  auto_apply: true
+  validation_on_save: true
+  validation_on_publish: true
+
+compatibility:
+  openclaw_min_version: "2026.3.2"
+  python_min_version: "3.9"
+  platforms: ["darwin", "linux"]

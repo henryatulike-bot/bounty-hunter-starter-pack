@@ -1,0 +1,189 @@
+# Jarvis Free Core 配置文件示例
+# 复制为 config.yaml 并编辑
+
+# 全局配置
+global:
+  # 启用/禁用所有规则
+  enabled: true
+  
+  # 严格模式 (更多验证和检查)
+  strict_mode: false
+  
+  # 日志级别: debug, info, warning, error
+  log_level: "info"
+  
+  # 自动重新加载规则文件
+  auto_reload: true
+
+# 证据优先规则配置
+evidence_first:
+  enabled: true
+  
+  # 公开任务验证
+  public_task_validation: true
+  
+  # 禁止的占位符列表
+  forbidden_placeholders:
+    - "TODO"
+    - "FIXME"
+    - "待补充"
+    - "placeholder"
+    - "example.com"
+    - "your-repo"
+    - "购买链接"
+  
+  # 允许的证据链接前缀
+  allowed_proof_prefixes:
+    - "https://github.com/"
+    - "https://gitlab.com/"
+    - "https://bitbucket.org/"
+    - "https://docs.google.com/"
+    - "https://example.com/verified/"
+
+# 模型路由规则配置
+model_routing:
+  enabled: true
+  
+  # 主会话默认模型
+  main_session_default: "chat"
+  
+  # 子代理配置
+  subagents:
+    reasoner:
+      model: "reasoning"
+      timeout: 300
+      
+    worker:
+      model: "chat"
+      background: true
+      
+    coder:
+      model: "code"
+      timeout: 600
+      
+    reviewer:
+      model: "review"
+      timeout: 180
+  
+  # 任务委托阈值
+  delegation_thresholds:
+    complexity_high: true
+    requires_reasoning: true
+    estimated_minutes: 30
+  
+  # 心跳检查模型
+  heartbeat_model: "minimal"
+
+# 任务冻结规则配置
+task_freeze:
+  enabled: true
+  
+  # 自动检测阻塞
+  auto_detect_blockers: true
+  
+  # 阻塞类型检测
+  blocker_detection:
+    external_keywords:
+      - "credential"
+      - "token"
+      - "permission"
+      - "authorization"
+      - "wallet"
+      - "fund"
+      
+    technical_keywords:
+      - "error"
+      - "exception"
+      - "bug"
+      - "crash"
+      - "timeout"
+  
+  # 恢复前提条件记录
+  record_prerequisites: true
+  
+  # 最大重试次数
+  max_retries: 3
+  
+  # 重试间隔 (分钟)
+  retry_interval: 60
+
+# 内存纪律规则配置
+memory_discipline:
+  enabled: true
+  
+  # 活跃上下文最大大小 (字符)
+  max_active_context_size: 1000
+  
+  # 每日日志最大大小 (字符)
+  max_daily_log_size: 5000
+  
+  # 持久学习触发条件
+  durable_learning_triggers:
+    - "public_submitted"
+    - "frozen_blocked"
+    - "local_complete"
+    - "user_corrected"
+    - "session_overflow"
+  
+  # 记忆存储位置映射
+  storage_mapping:
+    user_preferences: "USER.md"
+    operating_rules: "OPERATING_PROFILE.md"
+    active_state: "memory/ACTIVE_CONTEXT.md"
+    long_term: "MEMORY.md"
+    daily_log: "memory/YYYY-MM-DD.md"
+  
+  # 自动清理
+  auto_cleanup:
+    enabled: true
+    keep_daily_logs_days: 7
+    max_archive_files: 10
+
+# 性能配置
+performance:
+  # 规则检查频率 (秒)
+  check_interval: 60
+  
+  # 缓存规则结果
+  cache_enabled: true
+  cache_ttl: 300
+  
+  # 并行规则执行
+  parallel_execution: true
+  max_workers: 4
+
+# 监控配置
+monitoring:
+  # 启用监控
+  enabled: false
+  
+  # 监控端点 (如启用)
+  # endpoint: "http://localhost:9090/metrics"
+  
+  # 收集的指标
+  metrics:
+    - "rules_applied_total"
+    - "rules_failed_total"
+    - "task_completion_time"
+    - "memory_usage"
+    - "session_duration"
+
+# 高级配置 (谨慎修改)
+advanced:
+  # 自定义规则路径
+  custom_rules_path: ""
+  
+  # 实验性功能
+  experimental_features: false
+  
+  # 调试模式
+  debug_mode: false
+  
+  # 性能分析
+  profiling: false
+
+# 注意:
+# 1. 复制此文件为 config.yaml
+# 2. 根据实际需求编辑配置
+# 3. 重启 OpenClaw 服务使配置生效
+# 4. 严格模式会增加验证开销，建议在测试环境启用
