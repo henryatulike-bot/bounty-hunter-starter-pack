@@ -1,46 +1,67 @@
 #!/bin/bash
 
-# Jarvis Free Core 安装脚本
+# Bounty Hunter Starter Pack - Installation Script
 
 set -e
 
-echo "开始安装 Jarvis Free Core..."
-echo "=============================="
+echo "Installing Bounty Hunter Starter Pack..."
+echo "========================================"
 
-# 检查 OpenClaw 工作区
+# Check OpenClaw workspace
 if [ ! -d "$HOME/.openclaw/workspace" ]; then
-    echo "错误: 未找到 OpenClaw 工作区"
-    echo "请先安装并配置 OpenClaw"
+    echo "Error: OpenClaw workspace not found"
+    echo "Please install and configure OpenClaw first"
     exit 1
 fi
 
 WORKSPACE_DIR="$HOME/.openclaw/workspace"
-INSTALL_DIR="$WORKSPACE_DIR/jarvis-free-core"
+SKILLS_DIR="$WORKSPACE_DIR/skills"
+INSTALL_DIR="$SKILLS_DIR/bounty-hunter-starter"
 
-echo "工作区目录: $WORKSPACE_DIR"
-echo "安装目录: $INSTALL_DIR"
+echo "Workspace: $WORKSPACE_DIR"
+echo "Skills directory: $SKILLS_DIR"
+echo "Install directory: $INSTALL_DIR"
 
-# 创建安装目录
+# Create directories
+mkdir -p "$SKILLS_DIR"
 mkdir -p "$INSTALL_DIR"
 
-# 复制规则文件
-echo "复制规则文件..."
-cp -r rules "$INSTALL_DIR/"
-cp -r docs "$INSTALL_DIR/"
+# Copy skill files
+echo "Copying skill files..."
+cp -r skills/bounty-hunter-starter/* "$INSTALL_DIR/"
 
-# 复制配置文件
-echo "复制配置文件..."
+# Copy configuration example
+echo "Copying configuration..."
 cp config.example.yaml "$INSTALL_DIR/config.yaml"
 
-# 设置权限
+# Copy documentation
+echo "Copying documentation..."
+mkdir -p "$INSTALL_DIR/docs"
+cp -r docs/* "$INSTALL_DIR/docs/" 2>/dev/null || true
+
+# Set permissions
 chmod +x "$INSTALL_DIR/rules/apply_rules.sh"
 
+# Create installation marker
+echo "Creating installation marker..."
+cat > "$INSTALL_DIR/.installed" << EOF
+Bounty Hunter Starter Pack v1.0.0
+Installed: $(date)
+Source: https://github.com/henrylu884-wq/bounty-hunter-starter-pack
+EOF
+
 echo ""
-echo "安装完成!"
-echo "=============================="
-echo "下一步:"
-echo "1. 编辑配置文件: $INSTALL_DIR/config.yaml"
-echo "2. 应用规则: cd $INSTALL_DIR && ./rules/apply_rules.sh"
-echo "3. 重启 OpenClaw 服务: openclaw gateway restart"
+echo "Installation complete!"
+echo "========================================"
+echo "Next steps:"
+echo "1. Configure skill: $INSTALL_DIR/config.yaml"
+echo "2. Apply rules: cd $INSTALL_DIR && ./rules/apply_rules.sh"
+echo "3. Restart OpenClaw: openclaw gateway restart"
 echo ""
-echo "如需帮助，请查看文档: $INSTALL_DIR/docs/README.md"
+echo "To verify installation:"
+echo "  openclaw skills list | grep bounty-hunter"
+echo "  openclaw rules status"
+echo ""
+echo "For support, see:"
+echo "  GitHub: https://github.com/henrylu884-wq/bounty-hunter-starter-pack"
+echo "  Issues: https://github.com/henrylu884-wq/bounty-hunter-starter-pack/issues"

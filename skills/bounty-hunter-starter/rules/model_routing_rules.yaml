@@ -1,0 +1,81 @@
+# Model Routing Rules
+# 模型路由规则
+
+name: model-routing-rules
+version: 1.0.0
+description: 智能路由模型使用，平衡速度与深度
+
+rules:
+  - name: main-session-fast-model
+    description: 主会话使用快速模型保持连续性
+    condition: session.type == "main"
+    action: |
+      if not session.model or session.model not in ["chat", "fast"]:
+        session.model = "chat"
+        log_info("主会话设置为快速聊天模型以保持连续性")
+
+  - name: delegate-deep-reasoning
+    description: 深度推理任务委托给专业代理
+    condition: task.complexity == "high" or task.requires_reasoning == true
+    action: |
+      if not task.delegated:
+        spawn_subagent(
+          agent_id="reasoner",
+          task=task.description,
+          model="reasoning",
+          timeout=300
+        )
+        task.delegated = true
+        task.status = "delegated_to_reasoner"
+
+  - name: isolate-long-running-tasks
+    description: 长时间运行任务隔离执行
+    condition: task.estimated_duration_minutes > 30
+    action: |
+      if not task.isolated:
+        spawn_subagent(
+          agent_id="worker",
+          task=task.description,
+          background=true,
+          cleanup="delete"
+        )
+        task.isolated = true
+        task.status = "isolated_execution"
+
+  - name: avoid-model-switching-mid-task
+    description: 避免任务中途切换模型
+    condition: task.in_progress and session.model_changed
+    action: |
+      if task.progress_percentage > 10:
+        log_warning("任务进行中，不建议切换模型")
+        session.revert_model_change()
+
+  - name: heartbeat-minimal-model
+    description: 心跳检查使用最小模型
+    condition: message.text == heartbeat_prompt
+    action: |
+      session.temp_model = "minimal"
+      session.auto_revert_after = "response"
+
+routing_table:
+  main_session:
+    default: "chat"
+    fallback: "fast"
+    reasoning_tasks: "delegate"
+    long_tasks: "isolate"
+
+  subagents:
+    reasoner: "reasoning"
+    worker: "chat"
+    coder: "code"
+    reviewer: "review"
+
+  special_cases:
+    heartbeat: "minimal"
+    status_check: "minimal"
+    file_operations: "chat"
+
+compatibility:
+  openclaw_min_version: "2026.3.2"
+  supported_models: ["chat", "fast", "reasoning", "code", "review", "minimal"]
+  auto_fallback: true

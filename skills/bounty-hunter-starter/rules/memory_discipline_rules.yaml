@@ -1,0 +1,183 @@
+# Memory Discipline Rules
+# 内存纪律规则
+
+name: memory-discipline-rules
+version: 1.0.0
+description: 管理会话内存，避免膨胀和性能下降
+
+rules:
+  - name: durable-learning-on-task-end
+    description: 重要任务结束时进行持久学习
+    condition: task.status in ["public_submitted", "frozen_blocked", "local_complete", "user_corrected", "session_overflow"]
+    action: |
+      # 识别可复用教训
+      lessons = identify_reusable_lessons(task)
+      
+      if lessons:
+        # 分类并写入相应文件
+        for lesson in lessons:
+          if lesson.category == "user_preference":
+            write_to_file("USER.md", lesson.content)
+          elif lesson.category == "operating_rule":
+            write_to_file("OPERATING_PROFILE.md", lesson.content)
+          elif lesson.category == "active_state":
+            write_to_file("memory/ACTIVE_CONTEXT.md", lesson.content)
+          elif lesson.category == "long_term":
+            write_to_file("MEMORY.md", lesson.content)
+          
+          log_info(f"持久学习: {lesson.category} - {lesson.summary}")
+      else:
+        log_info("无持久学习内容，明确记录")
+        append_to_file("memory/daily_log.md", "# 无持久学习内容\n")
+
+  - name: separate-memory-storage
+    description: 区分不同记忆存储位置
+    condition: new_memory_item
+    action: |
+      # 根据内容类型选择存储位置
+      if memory_item.type == "preference":
+        target_file = "USER.md"
+      elif memory_item.type == "rule":
+        target_file = "OPERATING_PROFILE.md"
+      elif memory_item.type == "active_state":
+        target_file = "memory/ACTIVE_CONTEXT.md"
+      elif memory_item.type == "long_term":
+        target_file = "MEMORY.md"
+      elif memory_item.type == "daily_log":
+        target_file = f"memory/{current_date}.md"
+      else:
+        target_file = "memory/temp.md"
+      
+      # 写入文件
+      append_to_file(target_file, format_memory_item(memory_item))
+      log_debug(f"记忆存储: {memory_item.type} -> {target_file}")
+
+  - name: avoid-long-narrative-logs
+    description: 避免长篇叙事日志
+    condition: log_entry.length > 1000
+    action: |
+      # 压缩长篇日志
+      compressed = compress_log_entry(log_entry)
+      
+      # 只保留关键信息
+      key_points = extract_key_points(log_entry)
+      append_to_file("memory/daily_log.md", f"# {current_time()}\n{key_points}\n")
+      
+      # 原始日志存档（如果需要）
+      if keep_raw_logs:
+        archive_file = f"memory/archive/raw_{current_timestamp}.log"
+        save_to_file(archive_file, log_entry)
+
+  - name: regular-temp-state-cleanup
+    description: 定期清理临时状态
+    condition: current_time() - last_cleanup_time > cleanup_interval
+    action: |
+      # 清理临时文件
+      cleanup_temp_files("memory/temp/*")
+      
+      # 压缩旧日志
+      compress_old_logs("memory/archive/", days=30)
+      
+      # 更新清理时间
+      last_cleanup_time = current_time()
+      log_info("临时状态清理完成")
+
+  - name: keep-active-context-lean
+    description: 保持活跃上下文精简
+    condition: len(active_context) > max_context_size
+    action: |
+      # 压缩活跃上下文
+      compressed = compress_context(active_context)
+      
+      # 移除非必要信息到存档
+      non_essential = extract_non_essential(active_context)
+      if non_essential:
+        archive_file = f"memory/archive/context_{current_date}.json"
+        save_to_file(archive_file, non_essential)
+      
+      # 更新活跃上下文
+      active_context = compressed
+      log_info(f"活跃上下文压缩: {len(compressed)}/{max_context_size} 字符")
+
+  - name: session-overflow-prevention
+    description: 会话溢出预防
+    condition: session.token_count > warning_threshold
+    action: |
+      # 触发持久学习
+      trigger_durable_learning()
+      
+      # 建议新会话
+      if session.token_count > critical_threshold:
+        log_warning("会话接近溢出，建议新会话")
+        suggest_new_session = true
+        
+        # 保存当前状态
+        save_session_state()
+        
+        # 准备恢复点
+        create_recovery_point()
+
+memory_storage_mapping:
+  user_preferences:
+    file: "USER.md"
+    max_size: 5000
+    compression: false
+    
+  operating_rules:
+    file: "OPERATING_PROFILE.md"
+    max_size: 3000
+    compression: false
+    
+  active_state:
+    file: "memory/ACTIVE_CONTEXT.md"
+    max_size: 1000
+    compression: true
+    
+  long_term_memory:
+    file: "MEMORY.md"
+    max_size: 10000
+    compression: true
+    
+  daily_logs:
+    file_pattern: "memory/YYYY-MM-DD.md"
+    max_size: 5000
+    retention_days: 7
+    
+  archives:
+    directory: "memory/archive/"
+    compression: true
+    retention_days: 30
+
+durable_learning_criteria:
+  # 值得持久学习的教训类型
+  high_value_lessons:
+    - "implemented != verified"
+    - "local complete != live ready"
+    - "public proof required"
+    - "external vs technical blockers"
+    - "session phase boundaries"
+    - "parallel implementation confusion"
+    - "default language/form of address"
+    - "tone and communication style"
+    - "model routing patterns"
+    - "freeze and recovery patterns"
+  
+  # 不值得持久学习的内容
+  low_value_content:
+    - "long narratives"
+    - "one-time timestamps"
+    - "transient debug output"
+    - "stale task-specific details"
+    - "speculative ideas not implemented"
+
+cleanup_schedule:
+  temp_files: "hourly"
+  daily_logs: "daily"
+  archives: "weekly"
+  full_cleanup: "monthly"
+
+compatibility:
+  openclaw_min_version: "2026.3.2"
+  auto_compression: true
+  recovery_support: true
+  performance_optimized: true

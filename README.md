@@ -1,70 +1,125 @@
-# Jarvis Free Core
+# Bounty Hunter Starter Pack
 
-公共安全的OpenClaw执行规则包，适用于所有用户。
+**开源核心 | Open Source Core**  
+*为OpenClaw赏金猎人设计的基础技能包*
 
-## 包含内容
+## What It Is
 
-### 核心执行规则
-- evidence-first execution rules - 证据优先执行规则
-- model-routing rules - 模型路由规则
-- task freeze rules - 任务冻结规则
-- memory writing / compaction control - 内存写入/压缩控制
+Bounty Hunter Starter Pack is a free, open-source OpenClaw skill package that provides essential execution rules and workflows for bounty hunters and automation agents. It implements evidence-first discipline, smart model routing, and reliable task management.
 
-### 完整文件结构
-```
-jarvis-free-core/
-├── README.md          # 本文件
-├── LICENSE           # MIT许可证
-├── VERSION          # 版本信息
-├── install.sh       # 安装脚本
-├── config.example.yaml # 配置文件示例
-├── rules/           # 规则文件目录
-│   ├── evidence_first_rules.yaml
-│   ├── model_routing_rules.yaml
-│   ├── task_freeze_rules.yaml
-│   ├── memory_discipline_rules.yaml
-│   └── apply_rules.sh
-└── docs/            # 文档目录
-    └── README.md    # 详细文档
-```
+## Who It's For
 
-### 安装说明
+- **Bounty hunters** automating delivery workflows
+- **OpenClaw users** needing reliable execution patterns  
+- **Agent developers** building automation systems
+- **Teams** requiring consistent task management
+
+## Install
+
+### Quick Install
 ```bash
-# 快速安装
-curl -L https://github.com/yourusername/jarvis-free-core/archive/refs/heads/main.tar.gz | tar xz
-cd jarvis-free-core-main
+# Clone the repository
+git clone https://github.com/henrylu884-wq/bounty-hunter-starter-pack.git
+cd bounty-hunter-starter-pack
+
+# Run installation script
 ./install.sh
-
-# 或手动安装
-1. 复制 rules/ 目录到你的OpenClaw工作区
-2. 根据需要调整配置文件
-3. 重启OpenClaw服务
 ```
 
-### 使用示例
+### Manual Install (OpenClaw Skill)
+1. Copy the `skills/` directory to your OpenClaw workspace:
+   ```bash
+   cp -r skills/ ~/.openclaw/workspace/
+   ```
+2. Restart OpenClaw service:
+   ```bash
+   openclaw gateway restart
+   ```
+
+## Quickstart
+
+### 1. Apply Rules
 ```bash
-# 应用所有规则
-cd ~/.openclaw/workspace/jarvis-free-core
+cd ~/.openclaw/workspace/bounty-hunter-starter-pack
 ./rules/apply_rules.sh
-
-# 重启OpenClaw服务
-openclaw gateway restart
-
-# 查看规则状态
-openclaw rules status
 ```
 
-## 边界说明
-- 不包含私有凭证或配置
-- 不包含特定工作流预设
-- 不包含高级自动化工具
-- 仅提供基础执行框架
-- 需要OpenClaw 2026.3.2+
+### 2. Verify Installation
+```bash
+openclaw skills status | grep "bounty-hunter"
+```
 
-## 许可证
-MIT License - 可自由使用、修改、分发
+### 3. Start Using
+The skill automatically applies when:
+- Starting new bounty tasks
+- Managing task state
+- Handling evidence submission
+- Routing complex reasoning tasks
 
-## 支持
-- 查看详细文档: docs/README.md
-- 报告问题: GitHub Issues
-- 社区支持: OpenClaw Discord
+## Skill Structure
+
+```
+bounty-hunter-starter-pack/
+├── SKILL.md              # OpenClaw skill definition
+├── README.md            # This file
+├── LICENSE             # MIT License
+├── install.sh          # Installation script
+├── config.example.yaml # Configuration template
+├── skills/             # OpenClaw skill directory
+│   ├── bounty-hunter-starter/
+│   │   ├── SKILL.md    # Skill metadata
+│   │   ├── rules/      # Execution rules
+│   │   └── workflows/  # Predefined workflows
+└── docs/               # Documentation
+    └── README.md       # Detailed docs
+```
+
+## Included Rules
+
+### Evidence-First Execution
+- Public proof required before claiming completion
+- No placeholder evidence allowed
+- Distinguish implemented vs verified
+
+### Smart Model Routing  
+- Main session stays on fast chat model
+- Deep reasoning delegated to specialist agents
+- Long-running tasks isolated
+
+### Task Freeze Discipline
+- Clear external vs technical blockers
+- Preserve recoverable state
+- Avoid repeated retries
+
+### Memory Management
+- Durable learning on task completion
+- Separate storage by content type
+- Keep active context lean
+
+## Limits
+
+### What's Included
+- ✅ Open source execution rules
+- ✅ Basic bounty workflows  
+- ✅ Configuration examples
+- ✅ MIT licensed code
+
+### What's Not Included
+- ❌ Private credentials or configurations
+- ❌ Advanced automation tools
+- ❌ Custom development services
+- ❌ Priority support
+
+## Support
+
+- **GitHub Issues**: Bug reports and feature requests
+- **Community**: OpenClaw Discord channel
+- **Documentation**: See `docs/` directory
+
+## License
+
+MIT License - See [LICENSE](LICENSE) file for details.
+
+---
+
+*中文说明：Bounty Hunter Starter Pack 是一个免费的OpenClaw技能包，为赏金猎人提供基础执行规则和工作流。包含证据优先执行、智能模型路由、任务冻结纪律和内存管理规则。*
