@@ -123,3 +123,5 @@ MIT License - See [LICENSE](LICENSE) file for details.
 ---
 
 *中文说明：Bounty Hunter Starter Pack 是一个免费的OpenClaw技能包，为赏金猎人提供基础执行规则和工作流。包含证据优先执行、智能模型路由、任务冻结纪律和内存管理规则。*
+## Related OSS Skills
+- Efficient Agent Ops (fixes heartbeat/overflow, reduces token usage): https://github.com/henrylu884-wq/efficient-agent-ops
