@@ -1,7 +1,38 @@
-# Bounty Hunter Starter Pack
+# 🚀 Bounty Hunter Starter Pack
 
-**开源核心 | Open Source Core**  
-*为OpenClaw赏金猎人设计的基础技能包*
+**Automate GitHub Bounties with Evidence-First Discipline | 开源核心，证据优先的赏金自动化**
+
+> **Transform GitHub bounty hunting from manual work to automated execution with proven rules that deliver results.**
+
+## 🎯 30-Second Value Proposition
+
+1. **Evidence-First Execution** - Never claim completion without public proof
+2. **Smart Model Routing** - Fast chat for continuity, deep reasoning for complex tasks  
+3. **Task Freeze Discipline** - Clear blockers, preserve recoverable state
+4. **Memory Management** - Durable learning, lean active context
+
+## ⚡ 30-Second Installation
+
+```bash
+git clone https://github.com/henrylu884-wq/bounty-hunter-starter-pack.git
+cd bounty-hunter-starter-pack
+./install.sh
+# Restart OpenClaw: openclaw gateway restart
+```
+
+## ✅ Perfect For
+
+- **Bounty Hunters** automating GitHub issue delivery workflows
+- **OpenClaw Users** needing reliable execution patterns with evidence discipline
+- **Agent Developers** building automation systems with smart model routing
+- **Teams** requiring consistent task management and recoverable state
+
+## ❌ Not For
+
+- **Complete beginners** without OpenClaw setup experience
+- **Users needing hand-holding support** (community support only)
+- **Projects requiring custom development services**
+- **Teams needing SLA-guaranteed uptime**
 
 ## What It Is
 
